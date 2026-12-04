@@ -1,11 +1,11 @@
 // Lee el menú, los combos y los horarios de la planilla de Google del local.
 // La planilla está compartida como "Cualquier persona con el enlace: Lector" y cada pestaña se baja como CSV
-// (sin claves). El resultado queda en la caché de Next 5 minutos: un cambio en la planilla aparece en la web
-// en 5 minutos como máximo.
+// (sin claves). El resultado queda en la caché de Next 5 minutos. Al editar la planilla, un Apps Script llama a
+// /api/revalidate y el cambio aparece en la próxima visita; los 5 minutos quedan como red si el aviso falla.
 //
 // Respaldo por pestaña: si una lectura falla (Google caído, pestaña renombrada, todo mal cargado) se usa la
 // última lectura buena de este servidor y, si no hay, los datos de content/. La web nunca queda vacía ni rota.
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { porciones as porcionesRespaldo } from "@/content/menu";
 import { promos as promosRespaldo } from "@/content/promos";
 import { horarioRespaldo } from "@/content/horarios";
@@ -14,6 +14,8 @@ import { parseFechasEspeciales, parseHorarioSemanal, parsePorciones, parsePromos
 import type { DatosLocal, FechaEspecial, HorarioSemanal, Porcion, Promo } from "./tipos";
 
 export const PLANILLA_ID = process.env.PLANILLA_ID ?? "1pLJ6Yec1C4oRfrJErk-GVGW6a8KN4WgGFCtvVkom6oQ";
+
+export const TAG_PLANILLA = "planilla";
 
 export const urlPestana = (pestana: string) =>
   `https://docs.google.com/spreadsheets/d/${PLANILLA_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(pestana)}`;
@@ -62,6 +64,8 @@ const catalogo =
 
 export async function obtenerDatos(): Promise<DatosLocal> {
   "use cache";
+  // La planilla avisa cada vez que se edita (Apps Script → /api/revalidate) y esta etiqueta se vence al instante.
+  cacheTag(TAG_PLANILLA);
 
   const [[porciones, r1], [promos, r2], [semanal, r3], [especiales, r4]] = await Promise.all([
     pestana("Porciones", catalogo(parsePorciones), "porciones", porcionesRespaldo),
