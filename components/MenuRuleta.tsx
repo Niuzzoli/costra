@@ -22,7 +22,8 @@ const detente = (f: number) => {
 /**
  * Menú como ruleta. Las porciones están en círculo y giran con el scroll; la que llega al frente queda vertical.
  * - Escritorio: la rueda asoma por la izquierda y la porción activa mira hacia la derecha, donde está su info.
- * - Móvil: la rueda asoma desde arriba; abajo, la fila de nombres y la info.
+ * - Móvil: también gira en vertical (asoma por la izquierda, fuera de pantalla), para que nadie intente deslizar de costado;
+ *   la porción activa queda centrada arriba y abajo van la fila de nombres y la info.
  * La sección usa `position: sticky` (sin pin de GSAP): en el celular no pelea con la barra del navegador.
  * Con reduced motion la ruleta salta de porción en porción, sin giro animado.
  */
@@ -98,7 +99,7 @@ export function MenuRuleta({ porciones }: { porciones: Porcion[] }) {
         <div
           ref={rueda}
           aria-hidden
-          className="absolute top-[10svh] left-1/2 size-0 will-change-transform [--base:90deg] [--h:30svh] [--r:26svh] lg:top-1/2 lg:left-[6vw] lg:[--base:0deg] lg:[--h:48vh] lg:[--r:37vh] max-lg:[@media(max-height:700px)]:top-[8svh] max-lg:[@media(max-height:700px)]:[--h:26svh] max-lg:[@media(max-height:700px)]:[--r:22svh]"
+          className="absolute top-[28svh] left-[calc(50%-var(--r))] size-0 will-change-transform [--base:0deg] [--h:30svh] [--r:40svh] lg:top-1/2 lg:left-[6vw] lg:[--h:48vh] lg:[--r:37vh] max-lg:[@media(max-height:700px)]:top-[25svh] max-lg:[@media(max-height:700px)]:[--h:26svh] max-lg:[@media(max-height:700px)]:[--r:36svh]"
         >
           {porciones.map((p, j) => (
             <div
@@ -139,7 +140,8 @@ export function MenuRuleta({ porciones }: { porciones: Porcion[] }) {
         </div>
 
         {/* La info de la porción activa */}
-        <div className="absolute inset-x-0 top-[51svh] max-lg:[@media(max-height:700px)]:top-[45svh] flex flex-col px-4 md:px-8 lg:inset-y-0 lg:top-0 lg:right-0 lg:left-1/2 lg:flex lg:flex-col lg:justify-center lg:pr-[max(2rem,calc((100vw-1280px)/2+2rem))] lg:pl-8">
+        {/* En móvil la info tapa (con fondo masa) a las porciones que bajan: así la rueda se lee vertical, sin pisar el texto */}
+        <div className="absolute inset-x-0 top-[48svh] bottom-0 max-lg:bg-[linear-gradient(to_bottom,transparent,var(--color-masa)_3svh)] max-lg:pt-[3svh] max-lg:[@media(max-height:700px)]:top-[42svh] flex flex-col px-4 md:px-8 lg:inset-y-0 lg:top-0 lg:right-0 lg:left-1/2 lg:flex lg:flex-col lg:justify-center lg:pr-[max(2rem,calc((100vw-1280px)/2+2rem))] lg:pl-8">
           <div className="relative min-h-[230px] lg:min-h-[330px]">
             {porciones.map((p, i) => (
               <div
@@ -176,7 +178,7 @@ export function MenuRuleta({ porciones }: { porciones: Porcion[] }) {
 
           {/* Índice: salta a cada porción. En móvil va arriba del nombre (abajo está el botón fijo de WhatsApp) */}
           <ol
-            className="order-first -mx-4 mb-2 flex gap-x-4 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-8 md:px-8 lg:order-none lg:mx-0 lg:mt-10 lg:mb-0 lg:flex-wrap lg:gap-x-5 lg:gap-y-1 lg:overflow-visible lg:px-0"
+            className="order-first mb-2 flex flex-wrap gap-x-3 sm:gap-x-4 lg:order-none lg:mt-10 lg:mb-0 lg:gap-x-5 lg:gap-y-1"
             aria-label="Porciones del menú"
           >
             {porciones.map((p, i) => (

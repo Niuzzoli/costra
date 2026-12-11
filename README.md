@@ -97,7 +97,7 @@ public/equipo/  fotos del local y la gente
 
 ### Movimiento y accesibilidad
 - Lenis solo suaviza la rueda del mouse; en celulares el scroll es nativo.
-- El menú es una ruleta: las porciones forman una pizza que gira con el scroll (sección `sticky`, sin pin de GSAP). En escritorio la rueda asoma por la izquierda con la info a la derecha; en móvil asoma desde arriba con la info abajo.
+- El menú es una ruleta: las porciones forman una pizza que gira con el scroll (sección `sticky`, sin pin de GSAP). La rueda gira en vertical en todas las pantallas: en escritorio asoma por la izquierda con la info a la derecha; en móvil la porción activa queda centrada arriba y la info abajo tapa a las que bajan (así nadie intenta deslizar de costado).
 - La cinta mostaza se pausa con su botón, al pasar el mouse y fuera de pantalla.
 - Con `prefers-reduced-motion` no se crea Lenis, no hay animaciones de scroll ni cursor propio, y todo el contenido queda visible.
 - El cursor propio aparece solo con mouse (`pointer: fine`).
